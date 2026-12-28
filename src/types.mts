@@ -127,8 +127,16 @@ export const EnvSchema = z.object({
   WHISPER_MODEL: WhisperModelSchema.optional(),
   PARAKEET_MODEL: ParakeetModelSchema.optional(),
   PYTHON_COMMAND: z.string().min(1).optional(),
+  DM_WEBHOOK_URL: z.string().url().optional(),
+  DM_WEBHOOK_TOKEN: z.string().min(1).optional(),
 })
 export type Env = z.infer<typeof EnvSchema>
+
+export const DmWebhookTargetSchema = z.object({
+  url: z.string().url(),
+  token: z.string().min(1).optional(),
+})
+export type DmWebhookTarget = z.infer<typeof DmWebhookTargetSchema>
 
 // Whisper / STT worker JSON response schemas
 export const WhisperSegmentSchema = z.object({
@@ -200,4 +208,5 @@ export interface TranscriptionMetadata {
   users: Map<UserId, () => void>
   connection: VoiceConnection
   onSpeakingStart?: (userId: string) => void
+  webhook?: DmWebhookTarget
 }

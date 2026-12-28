@@ -19,6 +19,7 @@ import {
   WhisperOutputSchema,
 } from './types.mjs'
 import { transcribePcm16kMono } from './whisper.mjs'
+import { forwardTranscriptionToWebhook } from './webhook.mjs'
 
 export function log(...args: any[]) {
   console.log('Discord STT |', ...args)
@@ -128,5 +129,12 @@ export async function transcodeAndSave(
     } catch (dbErr) {
       error('failed to save transcription to PostgreSQL', dbErr)
     }
+
+    await forwardTranscriptionToWebhook(validSpeaker.voiceChannelId, {
+      speaker: validSpeaker.username,
+      content: text,
+      source: 'discord',
+      timestamp: new Date().toISOString(),
+    })
   }
 }

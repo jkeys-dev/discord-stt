@@ -1,6 +1,8 @@
 import { VoiceConnection } from '@discordjs/voice'
 import { TextChannel, VoiceChannel } from 'discord.js'
 import {
+  DmWebhookTarget,
+  DmWebhookTargetSchema,
   TextChannelIdSchema,
   TranscriptionMetadata,
   UserId,
@@ -20,7 +22,8 @@ export function insertTranscription(
   voiceChannel: Pick<VoiceChannel, 'id'>,
   textChannel: Pick<TextChannel, 'id'>,
   connection: VoiceConnection,
-  onSpeakingStart?: (userId: string) => void
+  onSpeakingStart?: (userId: string) => void,
+  webhook?: DmWebhookTarget
 ) {
   const voiceChannelId = VoiceChannelIdSchema.parse(voiceChannel.id)
   const textChannelId = TextChannelIdSchema.parse(textChannel.id)
@@ -35,7 +38,28 @@ export function insertTranscription(
     users: new Map<UserId, () => void>(),
     connection,
     onSpeakingStart,
+    webhook: webhook ? DmWebhookTargetSchema.parse(webhook) : undefined,
   })
+}
+
+export function setWebhookForTranscription(
+  voiceChannelId: VoiceChannelId,
+  webhook: DmWebhookTarget | undefined
+): boolean {
+  const validVoiceId = VoiceChannelIdSchema.parse(voiceChannelId)
+  const state = transcriptionsByVoiceChannelId.get(validVoiceId)
+  if (!state) {
+    return false
+  }
+  state.webhook = webhook ? DmWebhookTargetSchema.parse(webhook) : undefined
+  return true
+}
+
+export function getWebhookForTranscription(
+  voiceChannelId: VoiceChannelId
+): DmWebhookTarget | undefined {
+  const validVoiceId = VoiceChannelIdSchema.parse(voiceChannelId)
+  return transcriptionsByVoiceChannelId.get(validVoiceId)?.webhook
 }
 
 export function removeTranscription(
